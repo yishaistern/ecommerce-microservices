@@ -5,28 +5,30 @@
   "projectType": "application",
   "tags": [],
   "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/shipment-service"],
+      "options": {
+        "command": "webpack-cli build",
+        "env": { "NODE_ENV": "production" },
+        "cwd": "apps/shipment-service"
+      },
+      "configurations": {
+        "development": { "env": { "NODE_ENV": "development" } }
+      }
+    },
     "serve": {
+      "continuous": true,
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "shipment-service:build",
         "runBuildTargetDependencies": false
-      }
-    },
-    "build": {
-      "executor": "@nx/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
-      "options": {
-        "target": "node",
-        "compiler": "tsc",
-        "outputPath": "dist/apps/shipment-service",
-        "main": "apps/shipment-service/src/main.ts",
-        "tsConfig": "apps/shipment-service/tsconfig.app.json",
-        "assets": ["apps/shipment-service/src/assets"],
-        "isolatedConfig": true,
-        "webpackConfig": "apps/shipment-service/webpack.config.js"
+      },
+      "configurations": {
+        "development": { "buildTarget": "shipment-service:build:development" },
+        "production": { "buildTarget": "shipment-service:build:production" }
       }
     }
   }

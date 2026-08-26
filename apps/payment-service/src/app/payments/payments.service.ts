@@ -58,6 +58,11 @@ export class PaymentsService {
       return false;
     }
 
+    if (transaction.status === 'refunded') {
+      this.logger.log(`Transaction already refunded: ${confirmationKey}`);
+      return true;
+    }
+
     const paymentProvider = this.providers.get(transaction.provider.toLowerCase());
     if (!paymentProvider) {
       this.logger.error(`Unknown payment provider: ${transaction.provider}`);

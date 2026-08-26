@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ShipmentsService } from './shipments.service';
-import { SqsConsumerService } from './sqs-consumer.service';
+import { ShipmentsController } from './shipments.controller';
 
 @Module({
-  providers: [ShipmentsService, SqsConsumerService],
+  controllers: [ShipmentsController],
+  providers: [ShipmentsService],
 })
 export class ShipmentsModule {}

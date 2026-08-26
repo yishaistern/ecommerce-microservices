@@ -1,4 +1,6 @@
 import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
 import { OrdersRepository, OrderItem } from './orders.repository';
 import { IdempotencyRepository } from './idempotency.repository';
 import { EventPublisherService } from './event-publisher.service';
@@ -11,11 +13,14 @@ export interface CreateOrderDto {
 
 @Injectable()
 export class OrdersService {
+  private readonly productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:3000';
+
   constructor(
     private readonly repository: OrdersRepository,
     private readonly idempotencyRepo: IdempotencyRepository,
     private readonly eventPublisher: EventPublisherService,
     private readonly sagaService: OrderSagaService,
+    private readonly http: HttpService,
   ) {}
 
   async createOrder(dto: CreateOrderDto, idempotencyKey?: string) {
@@ -31,17 +36,18 @@ export class OrdersService {
       throw new BadRequestException('Order must have at least one item');
     }
 
-    // ponytail: hardcoded prices, fetch from product-service in production
-    const prices: Record<string, number> = {
-      'prod-1': 199900,
-      'prod-2': 99900,
-      'prod-3': 149900,
-    };
+    const products = await Promise.all(
+      dto.items.map(item =>
+        firstValueFrom(this.http.get(`${this.productServiceUrl}/products/${item.productId}`))
+          .then(res => res.data)
+          .catch(() => null)
+      )
+    );
 
-    const orderItems: OrderItem[] = dto.items.map((item) => ({
+    const orderItems: OrderItem[] = dto.items.map((item, i) => ({
       productId: item.productId,
       quantity: item.quantity,
-      unitPrice: prices[item.productId] || 0,
+      unitPrice: products[i]?.price || 0,
     }));
 
     const totalAmount = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);

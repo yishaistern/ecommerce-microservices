@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { PaymentTransaction } from './payment-transaction.interface';
 
 @Injectable()
@@ -35,5 +35,17 @@ export class PaymentTransactionRepository {
       new GetCommand({ TableName: this.tableName, Key: { confirmationKey } }),
     );
     return (Item as PaymentTransaction) ?? null;
+  }
+
+  async findByOrderId(orderId: string): Promise<PaymentTransaction | null> {
+    // ponytail: scan for orderId, GSI when query volume needs it
+    const { Items } = await this.client.send(
+      new ScanCommand({
+        TableName: this.tableName,
+        FilterExpression: 'orderId = :orderId',
+        ExpressionAttributeValues: { ':orderId': orderId },
+      }),
+    );
+    return Items?.[0] as PaymentTransaction ?? null;
   }
 }

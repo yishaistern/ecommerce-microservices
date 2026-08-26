@@ -8,6 +8,7 @@ import { EventPublisherService } from './event-publisher.service';
 import { OrderSagaService } from './order-saga.service';
 import { OrderSagaEventListenerService } from './order-saga-event-listener.service';
 import { UsersRepository } from '../users/users.repository';
+import { DeliveryStatusListenerService } from './delivery-status-listener.service';
 
 @Module({
   imports: [HttpModule],
@@ -20,6 +21,7 @@ import { UsersRepository } from '../users/users.repository';
     OrderSagaService,
     OrderSagaEventListenerService,
     UsersRepository,
+    DeliveryStatusListenerService,
   ],
 })
 export class OrdersModule {}

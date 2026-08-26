@@ -33,3 +33,22 @@ export interface ShipmentCreatedEvent {
   carrier: string;
   status: 'shipped' | 'pending' | 'failed';
 }
+
+export interface PaymentRefundRequestedEvent {
+  orderId: string;
+  reason: string;
+}
+
+export interface InventoryReleaseRequestedEvent {
+  orderId: string;
+  reason: string;
+}
+
+export interface DeliveryStatusUpdatedEvent {
+  orderId: string;
+  trackingNumber: string;
+  status: 'pending' | 'picked_up' | 'in_transit' | 'out_for_delivery' | 'delivered' | 'failed' | 'returned';
+  provider: string;
+  description?: string;
+  timestamp: string;
+}

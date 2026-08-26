@@ -15,6 +15,8 @@ export interface Order {
   items: OrderItem[];
   totalAmount: number;
   status: 'PENDING' | 'CONFIRMED' | 'FAILED';
+  shipmentStatus?: string;
+  trackingNumber?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -70,6 +72,19 @@ export class OrdersRepository {
     if (!order) throw new Error(`Order ${orderId} not found`);
 
     order.status = status;
+    order.updatedAt = new Date().toISOString();
+
+    await this.client.send(
+      new PutCommand({ TableName: this.tableName, Item: order }),
+    );
+  }
+
+  async updateShipmentStatus(orderId: string, shipmentStatus: string, trackingNumber: string): Promise<void> {
+    const order = await this.getOrder(orderId);
+    if (!order) throw new Error(`Order ${orderId} not found`);
+
+    order.shipmentStatus = shipmentStatus;
+    order.trackingNumber = trackingNumber;
     order.updatedAt = new Date().toISOString();
 
     await this.client.send(

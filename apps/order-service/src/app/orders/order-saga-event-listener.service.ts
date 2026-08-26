@@ -10,6 +10,7 @@ interface OrderSagaState {
   customerId: string;
   paymentSuccess?: boolean;
   inventorySuccess?: boolean;
+  paymentId?: string;
 }
 
 @Injectable()
@@ -102,6 +103,7 @@ export class OrderSagaEventListenerService implements OnModuleInit {
 
     const state = this.getOrCreateState(event.orderId);
     state.paymentSuccess = event.status === 'success';
+    state.paymentId = event.paymentId;
 
     await this.checkAndConfirmOrder(state);
   }
@@ -152,6 +154,25 @@ export class OrderSagaEventListenerService implements OnModuleInit {
       this.logger.log(`📧 OrderConfirmed event published for ${state.orderId}`);
     } else if (state.paymentSuccess === false || state.inventorySuccess === false) {
       this.logger.error(`❌ Order ${state.orderId} failed - payment: ${state.paymentSuccess}, inventory: ${state.inventorySuccess}`);
+
+      // If payment succeeded but inventory failed, trigger refund
+      if (state.paymentSuccess === true && state.inventorySuccess === false) {
+        this.logger.log(`🔄 Triggering payment refund for order ${state.orderId}`);
+        await this.eventPublisher.publishPaymentRefundRequested({
+          orderId: state.orderId,
+          reason: 'Inventory reservation failed',
+        });
+      }
+
+      // If inventory succeeded but payment failed, trigger inventory release
+      if (state.inventorySuccess === true && state.paymentSuccess === false) {
+        this.logger.log(`🔄 Triggering inventory release for order ${state.orderId}`);
+        await this.eventPublisher.publishInventoryReleaseRequested({
+          orderId: state.orderId,
+          reason: 'Payment processing failed',
+        });
+      }
+
       await this.ordersRepo.updateOrderStatus(state.orderId, 'FAILED');
       this.sagaStates.delete(state.orderId);
     }

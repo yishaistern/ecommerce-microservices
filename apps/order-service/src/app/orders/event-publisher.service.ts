@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
-import { OrderCreatedEvent, OrderConfirmedEvent } from '@ecommerce/shared';
+import { OrderCreatedEvent, OrderConfirmedEvent, PaymentRefundRequestedEvent, InventoryReleaseRequestedEvent } from '@ecommerce/shared';
 
 @Injectable()
 export class EventPublisherService {
@@ -40,6 +40,36 @@ export class EventPublisherService {
           {
             Source: 'order-service',
             DetailType: 'OrderConfirmed',
+            Detail: JSON.stringify(data),
+            EventBusName: this.eventBusName,
+          },
+        ],
+      }),
+    );
+  }
+
+  async publishPaymentRefundRequested(data: PaymentRefundRequestedEvent): Promise<void> {
+    await this.client.send(
+      new PutEventsCommand({
+        Entries: [
+          {
+            Source: 'order-service',
+            DetailType: 'PaymentRefundRequested',
+            Detail: JSON.stringify(data),
+            EventBusName: this.eventBusName,
+          },
+        ],
+      }),
+    );
+  }
+
+  async publishInventoryReleaseRequested(data: InventoryReleaseRequestedEvent): Promise<void> {
+    await this.client.send(
+      new PutEventsCommand({
+        Entries: [
+          {
+            Source: 'order-service',
+            DetailType: 'InventoryReleaseRequested',
             Detail: JSON.stringify(data),
             EventBusName: this.eventBusName,
           },
