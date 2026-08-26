@@ -5,30 +5,12 @@
   "projectType": "application",
   "tags": [],
   "targets": {
-    "build": {
-      "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/dist/payment-service"],
-      "options": {
-        "command": "webpack-cli build",
-        "env": { "NODE_ENV": "production" },
-        "cwd": "apps/payment-service"
-      },
-      "configurations": {
-        "development": { "env": { "NODE_ENV": "development" } }
-      }
-    },
     "serve": {
       "continuous": true,
       "executor": "@nx/js:node",
-      "defaultConfiguration": "development",
-      "dependsOn": ["build"],
       "options": {
         "buildTarget": "payment-service:build",
         "runBuildTargetDependencies": false
-      },
-      "configurations": {
-        "development": { "buildTarget": "payment-service:build:development" },
-        "production": { "buildTarget": "payment-service:build:production" }
       }
     }
   }

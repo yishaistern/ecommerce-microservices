@@ -4,26 +4,6 @@
   "sourceRoot": "apps/order-service/src",
   "projectType": "application",
   "targets": {
-    "build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "webpack-cli build",
-        "env": {
-          "NODE_ENV": "production"
-        },
-        "cwd": "apps/order-service"
-      },
-      "configurations": {
-        "development": {
-          "env": {
-            "NODE_ENV": "development"
-          }
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/dist/order-service"
-      ]
-    },
     "prune-lockfile": {
       "dependsOn": [
         "build"
@@ -61,21 +41,9 @@
     "serve": {
       "continuous": true,
       "executor": "@nx/js:node",
-      "defaultConfiguration": "development",
-      "dependsOn": [
-        "build"
-      ],
       "options": {
         "buildTarget": "order-service:build",
         "runBuildTargetDependencies": false
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "order-service:build:development"
-        },
-        "production": {
-          "buildTarget": "order-service:build:production"
-        }
       }
     }
   },

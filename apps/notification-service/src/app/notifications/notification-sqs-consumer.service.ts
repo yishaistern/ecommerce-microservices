@@ -59,7 +59,7 @@ export class NotificationSqsConsumerService implements OnModuleInit {
   private async processMessage(message: any) {
     try {
       const body = JSON.parse(message.Body);
-      const event: OrderConfirmedEvent = JSON.parse(body.detail);
+      const event: OrderConfirmedEvent = body.detail;
 
       this.logger.log(`📧 Sending notification for order ${event.orderId}`);
       this.logger.log(`   To: ${event.userEmail} (${event.userFullName})`);

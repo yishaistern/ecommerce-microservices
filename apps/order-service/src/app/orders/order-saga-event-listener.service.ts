@@ -86,7 +86,7 @@ export class OrderSagaEventListenerService implements OnModuleInit {
   private async processEvent(message: any, type: 'payment' | 'inventory') {
     try {
       const body = JSON.parse(message.Body);
-      const event = JSON.parse(body.detail);
+      const event = body.detail;
 
       if (type === 'payment') {
         await this.handlePaymentEvent(event as PaymentProcessedEvent);

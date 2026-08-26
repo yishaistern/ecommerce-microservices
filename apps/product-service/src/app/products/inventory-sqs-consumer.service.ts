@@ -74,9 +74,9 @@ export class InventorySqsConsumerService implements OnModuleInit {
       const detailType = body['detail-type'];
 
       if (detailType === 'OrderCreated') {
-        await this.handleOrderCreated(JSON.parse(body.detail));
+        await this.handleOrderCreated(body.detail);
       } else if (detailType === 'InventoryReleaseRequested') {
-        await this.handleReleaseRequested(JSON.parse(body.detail));
+        await this.handleReleaseRequested(body.detail);
       }
     } catch (error) {
       this.logger.error('Error processing message', error);

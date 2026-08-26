@@ -78,9 +78,9 @@ export class SqsConsumerService implements OnModuleInit {
       const detailType = body['detail-type'];
 
       if (detailType === 'OrderCreated') {
-        await this.handleOrderCreated(JSON.parse(body.detail));
+        await this.handleOrderCreated(body.detail);
       } else if (detailType === 'PaymentRefundRequested') {
-        await this.handleRefundRequested(JSON.parse(body.detail));
+        await this.handleRefundRequested(body.detail);
       }
     } catch (error) {
       this.logger.error('Error processing message', error);

@@ -60,7 +60,7 @@ export class DeliveryStatusListenerService implements OnModuleInit {
   private async processEvent(message: any) {
     try {
       const body = JSON.parse(message.Body);
-      const event: DeliveryStatusUpdatedEvent = JSON.parse(body.detail);
+      const event: DeliveryStatusUpdatedEvent = body.detail;
 
       this.logger.log(`Delivery status update for order ${event.orderId}: ${event.status}`);
 
