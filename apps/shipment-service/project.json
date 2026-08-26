@@ -1,0 +1,33 @@
+{
+  "name": "shipment-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/shipment-service/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "shipment-service:build",
+        "runBuildTargetDependencies": false
+      }
+    },
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "target": "node",
+        "compiler": "tsc",
+        "outputPath": "dist/apps/shipment-service",
+        "main": "apps/shipment-service/src/main.ts",
+        "tsConfig": "apps/shipment-service/tsconfig.app.json",
+        "assets": ["apps/shipment-service/src/assets"],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/shipment-service/webpack.config.js"
+      }
+    }
+  }
+}

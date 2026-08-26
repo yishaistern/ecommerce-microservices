@@ -26,6 +26,12 @@ awslocal dynamodb create-table \
   --key-schema AttributeName=userId,KeyType=HASH \
   --billing-mode PAY_PER_REQUEST
 
+awslocal dynamodb create-table \
+  --table-name payment-transactions \
+  --attribute-definitions AttributeName=confirmationKey,AttributeType=S \
+  --key-schema AttributeName=confirmationKey,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST
+
 echo "Creating S3 bucket..."
 awslocal s3 mb s3://product-images
 
@@ -38,6 +44,7 @@ awslocal sqs create-queue --queue-name inventory-queue
 awslocal sqs create-queue --queue-name notification-queue
 awslocal sqs create-queue --queue-name order-saga-payment
 awslocal sqs create-queue --queue-name order-saga-inventory
+awslocal sqs create-queue --queue-name shipment-queue
 
 echo "Creating EventBridge rules to route events to SQS..."
 PAYMENT_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:payment-queue"
@@ -45,6 +52,7 @@ INVENTORY_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:inventory-queue"
 NOTIFICATION_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:notification-queue"
 ORDER_SAGA_PAYMENT_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-payment"
 ORDER_SAGA_INVENTORY_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-inventory"
+SHIPMENT_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:shipment-queue"
 
 # OrderCreated → Payment Queue
 awslocal events put-rule \
@@ -100,5 +108,16 @@ awslocal events put-targets \
   --rule order-confirmed-to-notification \
   --event-bus-name ecommerce-events \
   --targets "Id"="1","Arn"="$NOTIFICATION_QUEUE_ARN"
+
+# OrderConfirmed → Shipment Queue
+awslocal events put-rule \
+  --name order-confirmed-to-shipment \
+  --event-bus-name ecommerce-events \
+  --event-pattern '{"source":["order-service"],"detail-type":["OrderConfirmed"]}'
+
+awslocal events put-targets \
+  --rule order-confirmed-to-shipment \
+  --event-bus-name ecommerce-events \
+  --targets "Id"="1","Arn"="$SHIPMENT_QUEUE_ARN"
 
 echo "✅ LocalStack initialized"

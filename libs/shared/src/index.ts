@@ -26,3 +26,10 @@ export interface InventoryReservedEvent {
   items: Array<{ productId: string; quantity: number }>;
   reason?: string;
 }
+
+export interface ShipmentCreatedEvent {
+  orderId: string;
+  trackingNumber: string;
+  carrier: string;
+  status: 'shipped' | 'pending' | 'failed';
+}

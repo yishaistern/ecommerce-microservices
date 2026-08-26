@@ -37,11 +37,14 @@
                                    │
                                    ↓
               ┌───────────────────────────────────────────┐
-              │  4. NOTIFICATION                          │
-              │  notification-queue                       │
-              │      ↓                                    │
-              │  Notification Service                     │
-              │  📧 Send email: "Order Approved!"         │
+              │  4. NOTIFICATION & SHIPMENT               │
+              │                                           │
+              │  notification-queue    shipment-queue    │
+              │      ↓                      ↓             │
+              │  Notification Service   Shipment Service │
+              │  📧 Email              🚚 Create shipment │
+              │                           Call vendor API │
+              │                           Publish tracking│
               └───────────────────────────────────────────┘
 ```
 
@@ -66,6 +69,7 @@ T5:  Notification Service sends email
 | Payment Service | 3002 | Process payments |
 | Product Service | 3000 | Reserve inventory |
 | Notification Service | 3003 | Send email notifications |
+| Shipment Service | 3004 | Create shipments, track delivery |
 
 ### SQS Queues
 
@@ -76,6 +80,7 @@ T5:  Notification Service sends email
 | order-saga-payment | Order Saga Listener | EventBridge (PaymentProcessed) |
 | order-saga-inventory | Order Saga Listener | EventBridge (InventoryReserved) |
 | notification-queue | Notification Service | EventBridge (OrderConfirmed) |
+| shipment-queue | Shipment Service | EventBridge (OrderConfirmed) |
 
 ### Key Features
 

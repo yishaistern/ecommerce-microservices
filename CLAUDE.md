@@ -1,3 +1,21 @@
+# Project Overview
+
+Nx monorepo for event-driven e-commerce microservices using AWS EventBridge + SQS saga pattern. Runs locally with LocalStack (`scripts/init-localstack.sh`).
+
+## Services
+- `order-service` (3001) - order creation, saga coordinator
+- `payment-service` (3002) - payment processing
+- `product-service` (3000) - inventory management
+- `notification-service` (3003) - email notifications
+- `shipment-service` (3004) - fulfillment, tracking
+- `shop-ui` - React frontend
+
+## Infrastructure
+- LocalStack: EventBridge, SQS, DynamoDB
+- 6 SQS queues: payment, inventory, saga (payment/inventory), notification, shipment
+- Event flow: OrderCreated → parallel payment/inventory → saga convergence → OrderConfirmed → fan-out
+- Shared DTOs in `libs/shared`
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 

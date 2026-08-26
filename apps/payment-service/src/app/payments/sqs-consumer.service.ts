@@ -75,7 +75,7 @@ export class SqsConsumerService implements OnModuleInit {
 
       this.logger.log(`Processing payment for order ${event.orderId}`);
 
-      const success = await this.paymentsService.processPayment(
+      const result = await this.paymentsService.processPayment(
         event.orderId,
         event.totalAmount,
         event.customerId,
@@ -85,8 +85,8 @@ export class SqsConsumerService implements OnModuleInit {
 
       const paymentEvent: PaymentProcessedEvent = {
         orderId: event.orderId,
-        paymentId: 'pay-' + Date.now(),
-        status: success ? 'success' : 'failed',
+        paymentId: result.confirmationKey,
+        status: result.success ? 'success' : 'failed',
         amount: event.totalAmount,
       };
 
