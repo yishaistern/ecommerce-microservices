@@ -25,12 +25,17 @@ export class ProductsRepository {
   constructor() {
     const endpoint = process.env.AWS_ENDPOINT_URL || 'http://localhost:4566';
     this.dynamoClient = DynamoDBDocumentClient.from(
-      new DynamoDBClient({ endpoint, region: 'us-east-1' }),
+      new DynamoDBClient({
+        endpoint,
+        region: 'us-east-1',
+        credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+      }),
     );
     this.s3Client = new S3Client({
       endpoint,
       region: 'us-east-1',
       forcePathStyle: true,
+      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
     });
   }
 

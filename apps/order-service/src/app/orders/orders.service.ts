@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, ConflictException } from '@nestjs/comm
 import { OrdersRepository, OrderItem } from './orders.repository';
 import { IdempotencyRepository } from './idempotency.repository';
 import { EventPublisherService } from './event-publisher.service';
+import { OrderSagaService } from './order-saga.service';
 
 export interface CreateOrderDto {
   customerId: string;
@@ -14,6 +15,7 @@ export class OrdersService {
     private readonly repository: OrdersRepository,
     private readonly idempotencyRepo: IdempotencyRepository,
     private readonly eventPublisher: EventPublisherService,
+    private readonly sagaService: OrderSagaService,
   ) {}
 
   async createOrder(dto: CreateOrderDto, idempotencyKey?: string) {
@@ -57,6 +59,16 @@ export class OrdersService {
       orderId: order.orderId,
       customerId: order.customerId,
       totalAmount: order.totalAmount,
+      items: orderItems.map(item => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        price: item.unitPrice,
+      })),
+    });
+
+    // Start saga orchestration asynchronously
+    this.sagaService.executeOrderSaga(order.orderId, dto.customerId).catch((err) => {
+      console.error(`Saga failed for order ${order.orderId}:`, err);
     });
 
     return order;

@@ -1,12 +1,12 @@
 version: '3.8'
 services:
   localstack:
-    image: localstack/localstack:latest
+    image: localstack/localstack:3.0
     ports:
       - "4566:4566"
     environment:
-      - SERVICES=dynamodb,eventbridge,sqs,s3
+      - SERVICES=dynamodb,events,sqs,s3
       - DEBUG=1
-      - DATA_DIR=/tmp/localstack/data
+      - ACTIVATE_PRO=0
     volumes:
-      - "./localstack-data:/tmp/localstack/data"
+      - ./scripts:/scripts

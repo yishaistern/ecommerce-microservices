@@ -29,6 +29,7 @@ export class OrdersRepository {
       new DynamoDBClient({
         endpoint: process.env.AWS_ENDPOINT_URL || 'http://localhost:4566',
         region: 'us-east-1',
+        credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
       }),
     );
   }
@@ -59,5 +60,17 @@ export class OrdersRepository {
       new GetCommand({ TableName: this.tableName, Key: { orderId } }),
     );
     return (Item as Order) ?? null;
+  }
+
+  async updateOrderStatus(orderId: string, status: Order['status']): Promise<void> {
+    const order = await this.getOrder(orderId);
+    if (!order) throw new Error(`Order ${orderId} not found`);
+
+    order.status = status;
+    order.updatedAt = new Date().toISOString();
+
+    await this.client.send(
+      new PutCommand({ TableName: this.tableName, Item: order }),
+    );
   }
 }
