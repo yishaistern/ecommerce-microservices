@@ -19,3 +19,10 @@ export interface PaymentProcessedEvent {
   status: 'success' | 'failed';
   amount: number;
 }
+
+export interface InventoryReservedEvent {
+  orderId: string;
+  status: 'success' | 'failed';
+  items: Array<{ productId: string; quantity: number }>;
+  reason?: string;
+}

@@ -46,3 +46,7 @@ Thumbs.db
 
 .nx/polygraph
 vite.config.*.timestamp*
+
+# Environment variables
+.env
+.env.local

@@ -36,10 +36,17 @@ echo "Creating SQS queues..."
 awslocal sqs create-queue --queue-name payment-queue
 awslocal sqs create-queue --queue-name inventory-queue
 awslocal sqs create-queue --queue-name notification-queue
+awslocal sqs create-queue --queue-name order-saga-payment
+awslocal sqs create-queue --queue-name order-saga-inventory
 
-echo "Creating EventBridge rule to route OrderCreated to SQS..."
+echo "Creating EventBridge rules to route events to SQS..."
 PAYMENT_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:payment-queue"
+INVENTORY_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:inventory-queue"
+NOTIFICATION_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:notification-queue"
+ORDER_SAGA_PAYMENT_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-payment"
+ORDER_SAGA_INVENTORY_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-inventory"
 
+# OrderCreated → Payment Queue
 awslocal events put-rule \
   --name order-created-to-payment \
   --event-bus-name ecommerce-events \
@@ -49,5 +56,49 @@ awslocal events put-targets \
   --rule order-created-to-payment \
   --event-bus-name ecommerce-events \
   --targets "Id"="1","Arn"="$PAYMENT_QUEUE_ARN"
+
+# OrderCreated → Inventory Queue
+awslocal events put-rule \
+  --name order-created-to-inventory \
+  --event-bus-name ecommerce-events \
+  --event-pattern '{"source":["order-service"],"detail-type":["OrderCreated"]}'
+
+awslocal events put-targets \
+  --rule order-created-to-inventory \
+  --event-bus-name ecommerce-events \
+  --targets "Id"="1","Arn"="$INVENTORY_QUEUE_ARN"
+
+# PaymentProcessed → Order Saga
+awslocal events put-rule \
+  --name payment-processed-to-saga \
+  --event-bus-name ecommerce-events \
+  --event-pattern '{"source":["payment-service"],"detail-type":["PaymentProcessed"]}'
+
+awslocal events put-targets \
+  --rule payment-processed-to-saga \
+  --event-bus-name ecommerce-events \
+  --targets "Id"="1","Arn"="$ORDER_SAGA_PAYMENT_ARN"
+
+# InventoryReserved → Order Saga
+awslocal events put-rule \
+  --name inventory-reserved-to-saga \
+  --event-bus-name ecommerce-events \
+  --event-pattern '{"source":["product-service"],"detail-type":["InventoryReserved"]}'
+
+awslocal events put-targets \
+  --rule inventory-reserved-to-saga \
+  --event-bus-name ecommerce-events \
+  --targets "Id"="1","Arn"="$ORDER_SAGA_INVENTORY_ARN"
+
+# OrderConfirmed → Notification Queue
+awslocal events put-rule \
+  --name order-confirmed-to-notification \
+  --event-bus-name ecommerce-events \
+  --event-pattern '{"source":["order-service"],"detail-type":["OrderConfirmed"]}'
+
+awslocal events put-targets \
+  --rule order-confirmed-to-notification \
+  --event-bus-name ecommerce-events \
+  --targets "Id"="1","Arn"="$NOTIFICATION_QUEUE_ARN"
 
 echo "✅ LocalStack initialized"

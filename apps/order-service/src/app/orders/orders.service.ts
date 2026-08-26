@@ -66,10 +66,8 @@ export class OrdersService {
       })),
     });
 
-    // Start saga orchestration asynchronously
-    this.sagaService.executeOrderSaga(order.orderId, dto.customerId).catch((err) => {
-      console.error(`Saga failed for order ${order.orderId}:`, err);
-    });
+    // Event-driven: OrderSagaEventListenerService will handle confirmation
+    // No more synchronous saga execution
 
     return order;
   }

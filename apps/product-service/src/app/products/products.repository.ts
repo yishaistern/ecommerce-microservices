@@ -24,18 +24,20 @@ export class ProductsRepository {
 
   constructor() {
     const endpoint = process.env.AWS_ENDPOINT_URL || 'http://localhost:4566';
+    const region = process.env.AWS_REGION || 'us-east-1';
+    const credentials = {
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID || 'test',
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || 'test'
+    };
+
     this.dynamoClient = DynamoDBDocumentClient.from(
-      new DynamoDBClient({
-        endpoint,
-        region: 'us-east-1',
-        credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
-      }),
+      new DynamoDBClient({ endpoint, region, credentials }),
     );
     this.s3Client = new S3Client({
       endpoint,
-      region: 'us-east-1',
+      region,
       forcePathStyle: true,
-      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+      credentials,
     });
   }
 

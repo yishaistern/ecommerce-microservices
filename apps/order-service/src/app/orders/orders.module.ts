@@ -6,6 +6,7 @@ import { OrdersRepository } from './orders.repository';
 import { IdempotencyRepository } from './idempotency.repository';
 import { EventPublisherService } from './event-publisher.service';
 import { OrderSagaService } from './order-saga.service';
+import { OrderSagaEventListenerService } from './order-saga-event-listener.service';
 import { UsersRepository } from '../users/users.repository';
 
 @Module({
@@ -17,6 +18,7 @@ import { UsersRepository } from '../users/users.repository';
     IdempotencyRepository,
     EventPublisherService,
     OrderSagaService,
+    OrderSagaEventListenerService,
     UsersRepository,
   ],
 })

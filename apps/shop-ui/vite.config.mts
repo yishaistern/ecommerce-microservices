@@ -6,7 +6,7 @@ import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../node_modules/.vite/shop-ui',
+  cacheDir: '../../node_modules/.vite/shop-ui',
   server: {
     port: 4200,
     host: 'localhost',
@@ -21,7 +21,7 @@ export default defineConfig(() => ({
   //   plugins: () => [ nxViteTsPaths() ],
   // },
   build: {
-    outDir: '../dist/shop-ui',
+    outDir: '../../dist/shop-ui',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

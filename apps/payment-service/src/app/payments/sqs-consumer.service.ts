@@ -1,19 +1,34 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { SQSClient, ReceiveMessageCommand, DeleteMessageCommand } from '@aws-sdk/client-sqs';
-import { OrderCreatedEvent } from '@ecommerce/shared';
+import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
+import { OrderCreatedEvent, PaymentProcessedEvent } from '@ecommerce/shared';
+import { PaymentsService } from './payments.service';
 
 @Injectable()
 export class SqsConsumerService implements OnModuleInit {
   private readonly logger = new Logger(SqsConsumerService.name);
-  private readonly client: SQSClient;
-  private readonly queueUrl = 'http://localhost:4566/000000000000/payment-queue';
+  private readonly sqsClient: SQSClient;
+  private readonly eventBridgeClient: EventBridgeClient;
+  private readonly queueUrl = process.env.PAYMENT_QUEUE_URL || 'http://localhost:4566/000000000000/payment-queue';
   private isPolling = false;
 
-  constructor() {
-    this.client = new SQSClient({
+  constructor(private readonly paymentsService: PaymentsService) {
+    this.sqsClient = new SQSClient({
       endpoint: process.env.AWS_ENDPOINT_URL || 'http://localhost:4566',
-      region: 'us-east-1',
-      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+      region: process.env.AWS_REGION || 'us-east-1',
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID || 'test',
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || 'test'
+      },
+    });
+
+    this.eventBridgeClient = new EventBridgeClient({
+      endpoint: process.env.AWS_ENDPOINT_URL || 'http://localhost:4566',
+      region: process.env.AWS_REGION || 'us-east-1',
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID || 'test',
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || 'test'
+      },
     });
   }
 
@@ -27,7 +42,7 @@ export class SqsConsumerService implements OnModuleInit {
 
     while (this.isPolling) {
       try {
-        const result = await this.client.send(
+        const result = await this.sqsClient.send(
           new ReceiveMessageCommand({
             QueueUrl: this.queueUrl,
             MaxNumberOfMessages: 10,
@@ -38,7 +53,7 @@ export class SqsConsumerService implements OnModuleInit {
         if (result.Messages?.length) {
           for (const message of result.Messages) {
             await this.processMessage(message);
-            await this.client.send(
+            await this.sqsClient.send(
               new DeleteMessageCommand({
                 QueueUrl: this.queueUrl,
                 ReceiptHandle: message.ReceiptHandle,
@@ -60,15 +75,35 @@ export class SqsConsumerService implements OnModuleInit {
 
       this.logger.log(`Processing payment for order ${event.orderId}`);
 
-      // ponytail: stub payment processing - real Stripe/PayPal integration when needed
-      const paymentSuccess = event.totalAmount > 0;
+      const success = await this.paymentsService.processPayment(
+        event.orderId,
+        event.totalAmount,
+        event.customerId,
+        'mock',
+        'APPROVED_DEFAULT'
+      );
 
-      if (paymentSuccess) {
-        this.logger.log(`Payment processed for order ${event.orderId}, amount: $${event.totalAmount}`);
-        // TODO: Publish PaymentProcessedEvent back to EventBridge
-      } else {
-        this.logger.error(`Payment failed for order ${event.orderId}`);
-      }
+      const paymentEvent: PaymentProcessedEvent = {
+        orderId: event.orderId,
+        paymentId: 'pay-' + Date.now(),
+        status: success ? 'success' : 'failed',
+        amount: event.totalAmount,
+      };
+
+      await this.eventBridgeClient.send(
+        new PutEventsCommand({
+          Entries: [
+            {
+              Source: 'payment-service',
+              DetailType: 'PaymentProcessed',
+              Detail: JSON.stringify(paymentEvent),
+              EventBusName: process.env.EVENT_BUS_NAME || 'ecommerce-events',
+            },
+          ],
+        })
+      );
+
+      this.logger.log(`✅ Payment processed for order ${event.orderId}`);
     } catch (error) {
       this.logger.error('Error processing message', error);
     }
