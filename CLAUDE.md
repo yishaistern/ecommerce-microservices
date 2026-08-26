@@ -12,8 +12,9 @@ Nx monorepo for event-driven e-commerce microservices using AWS EventBridge + SQ
 
 ## Infrastructure
 - LocalStack: EventBridge, SQS, DynamoDB
-- 6 SQS queues: payment, inventory, saga (payment/inventory), notification, shipment
+- 6 SQS queues: payment, inventory, saga (payment/inventory), notification, delivery-status
 - Event flow: OrderCreated → parallel payment/inventory → saga convergence → OrderConfirmed → fan-out
+- shipment-service is REST-driven (no inbound queue); it still *publishes* shipment/delivery events
 - Shared DTOs in `libs/shared`
 
 <!-- nx configuration start-->

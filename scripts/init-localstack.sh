@@ -50,7 +50,6 @@ awslocal sqs create-queue --queue-name inventory-queue
 awslocal sqs create-queue --queue-name notification-queue
 awslocal sqs create-queue --queue-name order-saga-payment
 awslocal sqs create-queue --queue-name order-saga-inventory
-awslocal sqs create-queue --queue-name shipment-queue
 awslocal sqs create-queue --queue-name delivery-status-queue
 
 echo "Creating EventBridge rules to route events to SQS..."
@@ -59,7 +58,6 @@ INVENTORY_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:inventory-queue"
 NOTIFICATION_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:notification-queue"
 ORDER_SAGA_PAYMENT_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-payment"
 ORDER_SAGA_INVENTORY_ARN="arn:aws:sqs:us-east-1:000000000000:order-saga-inventory"
-SHIPMENT_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:shipment-queue"
 DELIVERY_STATUS_QUEUE_ARN="arn:aws:sqs:us-east-1:000000000000:delivery-status-queue"
 
 # OrderCreated → Payment Queue
@@ -116,17 +114,6 @@ awslocal events put-targets \
   --rule order-confirmed-to-notification \
   --event-bus-name ecommerce-events \
   --targets "Id"="1","Arn"="$NOTIFICATION_QUEUE_ARN"
-
-# OrderConfirmed → Shipment Queue
-awslocal events put-rule \
-  --name order-confirmed-to-shipment \
-  --event-bus-name ecommerce-events \
-  --event-pattern '{"source":["order-service"],"detail-type":["OrderConfirmed"]}'
-
-awslocal events put-targets \
-  --rule order-confirmed-to-shipment \
-  --event-bus-name ecommerce-events \
-  --targets "Id"="1","Arn"="$SHIPMENT_QUEUE_ARN"
 
 # PaymentRefundRequested → Payment Queue
 awslocal events put-rule \
