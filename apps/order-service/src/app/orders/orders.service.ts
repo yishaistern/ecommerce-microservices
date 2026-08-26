@@ -38,16 +38,23 @@ export class OrdersService {
 
     const products = await Promise.all(
       dto.items.map(item =>
-        firstValueFrom(this.http.get(`${this.productServiceUrl}/products/${item.productId}`))
+        firstValueFrom(this.http.get(`${this.productServiceUrl}/api/products/${item.productId}`))
           .then(res => res.data)
           .catch(() => null)
       )
     );
 
+    const missing = dto.items.filter((item, i) => !products[i]?.price);
+    if (missing.length) {
+      throw new BadRequestException(
+        `Unknown or unpriced products: ${missing.map(i => i.productId).join(', ')}`,
+      );
+    }
+
     const orderItems: OrderItem[] = dto.items.map((item, i) => ({
       productId: item.productId,
       quantity: item.quantity,
-      unitPrice: products[i]?.price || 0,
+      unitPrice: products[i].price,
     }));
 
     const totalAmount = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);

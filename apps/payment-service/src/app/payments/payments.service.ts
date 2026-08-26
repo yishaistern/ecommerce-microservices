@@ -43,7 +43,7 @@ export class PaymentsService {
         amount,
         customerId,
         status: 'success',
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
       };
       await this.transactionRepo.save(transaction);
     }

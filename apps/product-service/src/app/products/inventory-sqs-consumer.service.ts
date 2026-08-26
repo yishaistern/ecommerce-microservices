@@ -98,7 +98,7 @@ export class InventorySqsConsumerService implements OnModuleInit {
           quantity: item.quantity,
         })),
         status: 'reserved',
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
       });
     }
 

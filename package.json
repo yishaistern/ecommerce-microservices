@@ -7,7 +7,10 @@
     "serve:order-service": "nx serve order-service",
     "serve:payment-service": "nx serve payment-service",
     "serve:shop-ui": "nx serve shop-ui",
-    "seed:products": "node scripts/seed.mjs"
+    "seed:products": "node scripts/seed.mjs",
+    "serve:shipment-service": "nx serve shipment-service",
+    "serve:notification-service": "nx serve notification-service",
+    "serve:backend": "nx run-many -t serve -p order-service product-service payment-service shipment-service notification-service"
   },
   "private": true,
   "dependencies": {

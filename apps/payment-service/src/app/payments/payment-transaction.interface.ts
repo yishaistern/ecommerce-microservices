@@ -5,5 +5,5 @@ export interface PaymentTransaction {
   amount: number;
   customerId: string;
   status: 'success' | 'failed' | 'refunded';
-  createdAt: Date;
+  createdAt: string;
 }
